@@ -2,6 +2,13 @@
 
 기준 문서: `~/.claude/convention/*.md` (특히 backend.md · common.md · git.md), `docs/acknowledge/2026-08-25-project-stack.md`
 
+## 작업: 문서-코드 정합성 스윕 (2026-09-18)
+
+- [x] a. 코드 재확인 — `route/auth.ts`·`key.ts`, `dto/auth.ts`·`attachment.ts`, `log-service.ts`(LogServiceDb), `index.ts`(createAuthRoute mount), `compose/index.ts`(ServiceDb 6종), `error-code.ts`(11 코드)
+- [x] b. architecture.md — §1 Service 위치 `{message,auth,log}` + `LogServiceDb` 인터페이스, §3 디렉토리 맵(index.ts `createAuthRoute`·route/ `auth.ts`·`key.ts`·dto/ `attachment.ts`·`auth.ts`), §4 ServiceDb 4→6종, §5 에러코드 +`AUTH_*` 3종, §6 REST 인증·키 관리 라우트 2행 + 공개 경로
+- [x] c. api.md — §2 `/api/keys` 엔드포인트 3종, §5 에러코드 +`AUTH_*` 3종
+- [x] d. 검증 — `format:check` 통과 (문서만 수정, 코드 변경 없음)
+
 ## 작업: 행 갱신 감지 + 로깅 시스템 (2026-08-25)
 
 기준: docs/acknowledge/2026-08-25-row-update-logging.md
