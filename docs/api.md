@@ -37,6 +37,9 @@ Authorization: Bearer msg_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 | POST   | `/api/auth/setup`           | 공개      | 최초 1회 패스워드 설정 + API 키 발급 (재호출 409)                 |
 | POST   | `/api/auth/login`           | 공개      | 패스워드 검증 + API 키 발급 (틀리면 401, 연속 실패 잠금 시 429)   |
 | POST   | `/api/auth/revoke`          | API 키    | 제시한 키 자기 폐기 (웹 로그아웃 시 호출)                         |
+| GET    | `/api/keys`                 | API 키    | API 키 목록 (해시·원문 제외)                                      |
+| POST   | `/api/keys`                 | API 키    | API 키 생성 (원문은 1회만 반환)                                   |
+| POST   | `/api/keys/:id/revoke`      | API 키    | API 키 폐기                                                       |
 | GET    | `/api/chats`                | API 키    | 대화 목록 (참여자 포함, 페이지네이션)                             |
 | GET    | `/api/chats/:id`            | API 키    | 대화 단건 조회                                                    |
 | GET    | `/api/chats/:id/messages`   | API 키    | 대화별 메시지 목록 (최신순)                                       |
@@ -176,16 +179,19 @@ type LogEntry = {
 
 `lib/error-code.ts`(`ERROR_CODE`) · `lib/error.ts`(`STATUS_MAP`) · `lib/error-message.ts`(`ERROR_MESSAGE`) 기준.
 
-| 코드                        | HTTP 상태 | 메시지                            |
-| --------------------------- | :-------: | --------------------------------- |
-| `UNAUTHORIZED`              |    401    | 유효한 API 키가 필요합니다        |
-| `VALIDATION_ERROR`          |    400    | 요청 값이 올바르지 않습니다       |
-| `CHAT_NOT_FOUND`            |    404    | 대화를 찾을 수 없습니다           |
-| `ATTACHMENT_NOT_FOUND`      |    404    | 첨부파일을 찾을 수 없습니다       |
-| `ATTACHMENT_FILE_NOT_FOUND` |    404    | 첨부파일 원본이 존재하지 않습니다 |
-| `ATTACHMENT_PATH_INVALID`   |    422    | 첨부파일 경로가 유효하지 않습니다 |
-| `SYNC_SOURCE_UNAVAILABLE`   |    503    | chat.db 를 읽을 수 없습니다       |
-| `INTERNAL_ERROR`            |    500    | 서버 내부 오류가 발생했습니다     |
+| 코드                        | HTTP 상태 | 메시지                                               |
+| --------------------------- | :-------: | ---------------------------------------------------- |
+| `UNAUTHORIZED`              |    401    | 유효한 API 키가 필요합니다                           |
+| `AUTH_ALREADY_SETUP`        |    409    | 이미 초기 설정이 완료되었습니다                      |
+| `AUTH_INVALID_PASSWORD`     |    401    | 패스워드가 올바르지 않습니다                         |
+| `AUTH_LOCKED`               |    429    | 로그인 시도가 너무 많습니다. 잠시 후 다시 시도하세요 |
+| `VALIDATION_ERROR`          |    400    | 요청 값이 올바르지 않습니다                          |
+| `CHAT_NOT_FOUND`            |    404    | 대화를 찾을 수 없습니다                              |
+| `ATTACHMENT_NOT_FOUND`      |    404    | 첨부파일을 찾을 수 없습니다                          |
+| `ATTACHMENT_FILE_NOT_FOUND` |    404    | 첨부파일 원본이 존재하지 않습니다                    |
+| `ATTACHMENT_PATH_INVALID`   |    422    | 첨부파일 경로가 유효하지 않습니다                    |
+| `SYNC_SOURCE_UNAVAILABLE`   |    503    | chat.db 를 읽을 수 없습니다                          |
+| `INTERNAL_ERROR`            |    500    | 서버 내부 오류가 발생했습니다                        |
 
 `VALIDATION_ERROR` 는 요청 검증 단계(`lib/validation-hook.ts`)에서 발생하며 `error.details.issues` 에 Zod 이슈 목록이 포함된다(비프로덕션만). 그 외 코드는 각 Route 가 `throw createAppError(code)` 로 던진 것을 `withErrorHandling` 이 해당 `statusCode` 로 변환한다. 처리되지 않은 예외는 전부 `INTERNAL_ERROR`(500)로 변환된다.
 
